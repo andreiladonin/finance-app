@@ -1,0 +1,11 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "/opt/homebrew/Cellar/php/8.5.11_1/bin/php",
+            "args": [
+                "/Users/andrejladonin/Documents/Projects/finance-app/backend/artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}
