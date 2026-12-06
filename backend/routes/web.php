@@ -4,8 +4,14 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
+    // Если пользователь залогинен — перекидываем на дашборд
+    if (Auth::check()) {
+        return redirect()->route('dashboard');
+    }
+
+    // Иначе показываем welcome
     return view('welcome');
-})->name('index') ;
+})->name('index');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
