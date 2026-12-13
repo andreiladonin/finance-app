@@ -46,4 +46,11 @@ class User extends Authenticatable
     {
         return $this->hasMany(Wallet::class)->where('is_default', true);
     }
+    /**
+     * Транзакции кошелька
+     */
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class);
+    }
 }

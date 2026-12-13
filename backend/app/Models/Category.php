@@ -42,11 +42,11 @@ class Category extends Model
         return $this->hasMany(Category::class, 'parent_id');
     }
 
-//    // Транзакции этой категории
-//    public function transactions(): HasMany
-//    {
-//        return $this->hasMany(Transaction::class);
-//    }
+    // Транзакции этой категории
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class);
+    }
 
     // === ХЕЛПЕРЫ (упрощают жизнь на фронтенде) ===
 
