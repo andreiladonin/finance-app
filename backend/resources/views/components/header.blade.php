@@ -1,7 +1,7 @@
 <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-16">
-            
+
             <!-- Логотип и название (видны всем) -->
             <a href="{{ url('/') }}" class="flex items-center space-x-3">
                 <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
@@ -18,13 +18,10 @@
                     <a href="/dashboard" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition">
                         Дашборд
                     </a>
-                    <a href="/transactions" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition">
-                        Транзакции
+                    <a href="{{ route('categories.index') }}" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition">
+                        Категории
                     </a>
-                    <a href="/analytics" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition">
-                        Аналитика
-                    </a>
-                    <a href="/wallets" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition">
+                    <a href="{{ route('wallets.index') }}" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition">
                         Кошельки
                     </a>
                 </nav>
@@ -32,16 +29,16 @@
 
             <!-- Правая часть -->
             <div class="flex items-center space-x-4">
-                
+
                 {{-- ============================================ --}}
                 {{-- БЛОК ДЛЯ ГОСТЕЙ: кнопки "Войти" и "Регистрация" --}}
                 {{-- ============================================ --}}
                 @guest
-                    <a href="{{ route('login') }}" 
+                    <a href="{{ route('login') }}"
                        class="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition">
                         Войти
                     </a>
-                    <a href="{{ route('register') }}" 
+                    <a href="{{ route('register') }}"
                        class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 transition shadow-sm">
                         Регистрация
                     </a>
@@ -87,7 +84,7 @@
                         </button>
 
                         <!-- Выпадающее меню -->
-                        <div x-show="open" @click.away="open = false" 
+                        <div x-show="open" @click.away="open = false"
                              x-transition
                              class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1">
                             <a href="/profile" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">

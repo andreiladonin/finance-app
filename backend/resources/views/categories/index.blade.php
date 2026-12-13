@@ -1,4 +1,4 @@
-<x-layout title="Категории - FinanceApp" :balance="125000" :notificationsCount="3">
+<x-layout title="Категории - FinanceApp" >
 
     <!-- Заголовок и кнопка создания -->
     <div class="mb-8 flex items-center justify-between">

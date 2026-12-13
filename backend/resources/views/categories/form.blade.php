@@ -67,7 +67,7 @@
                     <!-- Доход -->
                     <label style="cursor: pointer;" onclick="selectType('income')">
                         <input type="radio" name="type" value="income" id="type_income"
-                               {{ old('type', $category->type ?? 'income') === 'income' ? 'checked' : '' }}
+                               {{ old('type', $category->type?->value ?? 'income') === 'income' ? 'checked' : '' }}
                                required
                                style="display: none;">
                         <div id="card_income" style="padding: 1rem; border: 2px solid #e5e7eb; background: white; border-radius: 0.75rem; transition: all 0.2s;">
@@ -88,7 +88,7 @@
                     <!-- Расход -->
                     <label style="cursor: pointer;" onclick="selectType('expense')">
                         <input type="radio" name="type" value="expense" id="type_expense"
-                               {{ old('type', $category->type ?? '') === 'expense' ? 'checked' : '' }}
+                               {{ old('type', $category->type?->value ?? '') === 'expense' ? 'checked' : '' }}
                                required
                                style="display: none;">
                         <div id="card_expense" style="padding: 1rem; border: 2px solid #e5e7eb; background: white; border-radius: 0.75rem; transition: all 0.2s;">

@@ -1,5 +1,5 @@
-<x-layout title="Дашборд - FinanceApp" :balance="125000" :notificationsCount="3">
-    
+<x-layout title="Дашборд - FinanceApp" >
+
     <!-- Приветствие -->
     <div class="mb-8">
         <h1 class="text-3xl font-bold text-gray-900">
@@ -10,7 +10,7 @@
 
     <!-- Карточки со сводной информацией -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        
+
         <!-- Общий баланс -->
         <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-6 text-white shadow-lg">
             <div class="flex items-center justify-between mb-4">

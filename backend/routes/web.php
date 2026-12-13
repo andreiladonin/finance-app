@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\WalletController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -26,5 +27,9 @@ Route::middleware('auth')->group(function () {
 
 Route::resource('categories', CategoryController::class)
     ->middleware('auth'); // Только для авторизованных
+
+Route::middleware(['auth'])->group(function () {
+    Route::resource('wallets', WalletController::class);
+});
 
 require __DIR__.'/auth.php';
