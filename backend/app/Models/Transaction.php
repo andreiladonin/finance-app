@@ -23,7 +23,7 @@ class Transaction extends Model
 
     protected $casts = [
         'amount' => 'decimal:2',
-        'type' => CategoryType::class,
+        'type' => CaцtegoryType::class,
         'date' => 'date',
     ];
 
