@@ -1,5 +1,5 @@
 <x-layout title="Вход - FinanceApp">
-    <div class="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="min-h-[80vh] flex items-center justify-center py-6 sm:py-12 sm:px-6 lg:px-8">
         <div class="max-w-md w-full space-y-8">
             
             <!-- Заголовок -->
@@ -17,10 +17,10 @@
             </div>
 
             <!-- Статус сессии (успешный выход, подтверждение почты и т.д.) -->
-            <x-auth-session-status class="mb-4" :status="session('status')" />
+            <x-auth-session-status class="rounded-xl bg-green-50 p-4" role="status" :status="session('status')" />
 
             <!-- Форма входа -->
-            <form method="POST" action="{{ route('login') }}" class="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 space-y-6">
+            <form method="POST" action="{{ route('login') }}" class="bg-white p-5 sm:p-8 rounded-2xl shadow-lg border border-gray-100 space-y-6">
                 @csrf
 
                 <!-- Логин (username) -->
@@ -56,14 +56,14 @@
                 </div>
 
                 <!-- Запомнить меня + Забыли пароль -->
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-x-2">
                     <label for="remember_me" class="inline-flex items-center">
                         <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-blue-600 shadow-sm focus:ring-blue-500" name="remember">
                         <span class="ms-2 text-sm text-gray-600">{{ __('Запомнить меня') }}</span>
                     </label>
 
                     @if (Route::has('password.request'))
-                        <a class="underline text-sm text-blue-600 hover:text-blue-500 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" href="{{ route('password.request') }}">
+                        <a class="inline-flex min-h-11 items-center text-sm font-medium text-blue-600 hover:underline rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" href="{{ route('password.request') }}">
                             {{ __('Забыли пароль?') }}
                         </a>
                     @endif

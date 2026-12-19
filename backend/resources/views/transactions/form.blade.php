@@ -5,11 +5,11 @@
     @endphp
 
     <div class="max-w-2xl mx-auto">
-        <div class="mb-8">
+        <div class="mb-5 md:mb-8">
             <a href="{{ route('transactions.index') }}" class="text-blue-600 hover:underline text-sm mb-2 inline-block">
                 ← Назад к транзакциям
             </a>
-            <h1 class="text-3xl font-bold text-gray-900">
+            <h1 class="text-2xl font-bold text-gray-900 md:text-3xl">
                 {{ $transaction ? 'Редактировать транзакцию' : 'Добавить транзакцию' }}
             </h1>
         </div>
@@ -24,7 +24,7 @@
 
         <form action="{{ $transaction ? route('transactions.update', $transaction) : route('transactions.store') }}"
               method="POST"
-              style="background: white; border-radius: 1rem; border: 1px solid #f3f4f6; padding: 2rem;">
+              class="rounded-2xl border border-gray-100 bg-white p-4 sm:p-8">
             @csrf
             @if($transaction)
                 @method('PUT')
@@ -111,7 +111,7 @@
             </div>
 
             <!-- Кнопки -->
-            <div style="display: flex; gap: 1rem;">
+            <div class="flex flex-col gap-3 text-center min-[420px]:flex-row sm:gap-4">
                 <button type="submit"
                         style="flex: 1; background: linear-gradient(to right, #3b82f6, #2563eb); color: white; padding: 0.75rem 1.5rem; border-radius: 0.75rem; font-weight: 500; border: none; cursor: pointer;">
                     {{ $transaction ? 'Обновить' : 'Добавить' }}

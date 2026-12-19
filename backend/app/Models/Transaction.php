@@ -56,8 +56,9 @@ class Transaction extends Model
      */
     public function getFormattedAmountAttribute(): string
     {
-        $sign = $this->type === 'income' ? '+' : '-';
+        $sign = $this->type === CategoryType::INCOME ? '+' : '-';
         $amount = number_format($this->amount, 2, ',', ' ');
+
         return "{$sign}{$amount} ₽";
     }
 

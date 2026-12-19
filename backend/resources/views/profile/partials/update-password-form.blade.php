@@ -1,48 +1,50 @@
-<section>
-    <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Update Password') }}
-        </h2>
+<section id="password-settings" class="dashboard-panel flex flex-col" :class="{ 'max-lg:hidden': !security }" aria-labelledby="password-title">
+    <h2 id="password-title" class="mb-6 flex items-center gap-3 text-xl font-bold tracking-tight text-slate-900 max-lg:sr-only">
+        <span class="grid size-10 place-items-center rounded-xl bg-teal-50 text-teal-700">
+            <svg class="size-6" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5z"/>
+                <path d="m8.5 12 2.5 2.5 5-5"/>
+            </svg>
+        </span>
+        Безопасность
+    </h2>
 
-        <p class="mt-1 text-sm text-gray-600">
-            {{ __('Ensure your account is using a long, random password to stay secure.') }}
-        </p>
-    </header>
-
-    <form method="post" action="{{ route('password.update') }}" class="mt-6 space-y-6">
+    <form method="POST" action="{{ route('password.update') }}" class="profile-form">
         @csrf
-        @method('put')
+        @method('PUT')
 
-        <div>
-            <x-input-label for="update_password_current_password" :value="__('Current Password')" />
-            <x-text-input id="update_password_current_password" name="current_password" type="password" class="mt-1 block w-full" autocomplete="current-password" />
-            <x-input-error :messages="$errors->updatePassword->get('current_password')" class="mt-2" />
-        </div>
+        @foreach ([
+            'current_password' => 'Текущий пароль',
+            'password' => 'Новый пароль',
+            'password_confirmation' => 'Повторите новый пароль',
+        ] as $field => $label)
+            <div x-data="{ visible: false }">
+                <div class="flex flex-wrap items-center justify-between gap-x-2">
+                    <x-input-label for="update_{{ $field }}" :value="$label" />
+                    @if ($field === 'password')
+                        <span class="text-xs text-slate-500" id="new-password-hint">От 8 символов</span>
+                    @endif
+                </div>
+                <div class="relative mt-1.5">
+                    <x-text-input id="update_{{ $field }}" :name="$field" type="password" required
+                                  class="profile-input pr-12" x-bind:type="visible ? 'text' : 'password'"
+                                  :minlength="$field === 'current_password' ? null : 8"
+                                  :aria-describedby="$field === 'password' ? 'new-password-hint' : null"
+                                  :autocomplete="$field === 'current_password' ? 'current-password' : 'new-password'" />
+                    <button type="button" @click="visible = !visible" :aria-pressed="visible"
+                            aria-label="Показать пароль в поле «{{ $label }}»" aria-controls="update_{{ $field }}" x-cloak
+                            class="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-xl text-slate-500 hover:text-indigo-600 aria-pressed:text-indigo-600">
+                        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                            <path x-show="visible" d="M3 3l18 18"/>
+                        </svg>
+                    </button>
+                </div>
+                <x-input-error :messages="$errors->updatePassword->get($field)" class="mt-1.5" />
+            </div>
+        @endforeach
 
-        <div>
-            <x-input-label for="update_password_password" :value="__('New Password')" />
-            <x-text-input id="update_password_password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" />
-            <x-input-error :messages="$errors->updatePassword->get('password')" class="mt-2" />
-        </div>
-
-        <div>
-            <x-input-label for="update_password_password_confirmation" :value="__('Confirm Password')" />
-            <x-text-input id="update_password_password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" autocomplete="new-password" />
-            <x-input-error :messages="$errors->updatePassword->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
-
-            @if (session('status') === 'password-updated')
-                <p
-                    x-data="{ show: true }"
-                    x-show="show"
-                    x-transition
-                    x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600"
-                >{{ __('Saved.') }}</p>
-            @endif
-        </div>
+        <button type="submit" class="profile-submit">Изменить пароль</button>
     </form>
 </section>

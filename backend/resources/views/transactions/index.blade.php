@@ -1,48 +1,59 @@
 <x-layout title="Транзакции - FinanceApp">
 
     <!-- Заголовок и кнопка создания -->
-    <div class="mb-8 flex items-center justify-between">
+    <div class="section-heading mb-8 flex items-center justify-between">
         <div>
-            <h1 class="text-3xl font-bold text-gray-900">Транзакции</h1>
-            <p class="text-gray-600 mt-2">История всех твоих доходов и расходов</p>
+            <h1 class="text-3xl font-bold text-gray-900"><span class="md:hidden">Операции</span><span class="hidden md:inline">Транзакции</span></h1>
+            <p class="text-gray-600 mt-2 max-md:hidden">История всех твоих доходов и расходов</p>
         </div>
         <div class="flex space-x-2">
             <a href="{{ route('transactions.create', ['type' => 'income']) }}"
                style="background: linear-gradient(to right, #10b981, #059669); color: white;"
-               class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl hover:opacity-90 transition shadow-md">
+               aria-label="Добавить доход" class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl hover:opacity-90 transition shadow-md max-md:size-11 max-md:justify-center max-md:p-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                 </svg>
-                <span class="font-medium">Доход</span>
+                <span class="font-medium max-md:hidden">Доход</span>
             </a>
             <a href="{{ route('transactions.create', ['type' => 'expense']) }}"
                style="background: linear-gradient(to right, #ef4444, #dc2626); color: white;"
-               class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl hover:opacity-90 transition shadow-md">
+               aria-label="Добавить расход" class="inline-flex items-center space-x-2 px-4 py-2 rounded-xl hover:opacity-90 transition shadow-md max-md:size-11 max-md:justify-center max-md:p-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
                 </svg>
-                <span class="font-medium">Расход</span>
+                <span class="font-medium max-md:hidden">Расход</span>
             </a>
         </div>
     </div>
 
     <!-- Статистика -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-        <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-2xl p-6 text-white shadow-lg">
-            <p class="text-green-100 text-sm">Всего доходов</p>
-            <p class="text-3xl font-bold mt-2">+{{ number_format($totalIncome, 2, ',', ' ') }} ₽</p>
+    <div class="grid grid-cols-2 gap-2 mb-4 md:mb-8 md:gap-4">
+        <div class="bg-white rounded-2xl p-3 shadow-sm text-emerald-600 md:bg-gradient-to-br md:from-green-500 md:to-green-600 md:p-6 md:text-white md:shadow-lg">
+            <p class="text-slate-500 text-xs md:text-sm md:text-green-100">Всего доходов</p>
+            <p class="mt-1 text-[clamp(13px,4vw,20px)] font-bold tracking-tight md:mt-2 md:text-3xl md:tracking-normal">+{{ number_format($totalIncome, 2, ',', ' ') }} ₽</p>
         </div>
-        <div class="bg-gradient-to-br from-red-500 to-red-600 rounded-2xl p-6 text-white shadow-lg">
-            <p class="text-red-100 text-sm">Всего расходов</p>
-            <p class="text-3xl font-bold mt-2">-{{ number_format($totalExpense, 2, ',', ' ') }} ₽</p>
+        <div class="bg-white rounded-2xl p-3 shadow-sm text-rose-600 md:bg-gradient-to-br md:from-red-500 md:to-red-600 md:p-6 md:text-white md:shadow-lg">
+            <p class="text-slate-500 text-xs md:text-sm md:text-red-100">Всего расходов</p>
+            <p class="mt-1 text-[clamp(13px,4vw,20px)] font-bold tracking-tight md:mt-2 md:text-3xl md:tracking-normal">-{{ number_format($totalExpense, 2, ',', ' ') }} ₽</p>
         </div>
     </div>
 
     <!-- Фильтры -->
-    <div class="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm mb-6">
+    @php($filtered = request()->anyFilled(['type', 'wallet_id', 'date_from', 'date_to']))
+    <div x-data="{ filtersOpen: @js($filtered) }" class="bg-white border border-gray-100 rounded-2xl px-4 shadow-sm mb-4 md:mb-6 md:p-6">
+        <button type="button" class="flex min-h-[50px] w-full items-center gap-2 text-sm font-semibold text-slate-700 md:hidden"
+                @click="filtersOpen = !filtersOpen" :aria-expanded="filtersOpen" aria-controls="operation-filters">
+            <svg class="size-5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
+            </svg>
+            {{ $filtered ? 'Фильтры применены' : 'Фильтры' }}
+            <svg class="ml-auto size-4 transition-transform" :class="{ 'rotate-180': filtersOpen }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"/>
+            </svg>
+        </button>
 
         <!-- Заголовок -->
-        <div class="flex items-center gap-3 mb-5 pb-4 border-b border-gray-100">
+        <div class="hidden md:flex items-center gap-3 mb-5 pb-4 border-b border-gray-100">
             <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
@@ -55,7 +66,8 @@
         </div>
 
         <!-- Сетка фильтров -->
-        <form method="GET" action="{{ route('transactions.index') }}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+        <form id="operation-filters" method="GET" action="{{ route('transactions.index') }}"
+              :class="{ 'max-md:hidden': !filtersOpen }" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end max-md:pb-4">
 
             <!-- Тип -->
             <div>
@@ -170,76 +182,8 @@
             </a>
         </div>
     @else
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                    <tr>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Дата</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Описание</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Категория</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Кошелек</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Сумма</th>
-                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Действия</th>
-                    </tr>
-                    </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
-                    @foreach($transactions as $transaction)
-                        <tr class="hover:bg-gray-50 transition">
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                {{ $transaction->formatted_date }}
-                            </td>
-                            <td class="px-6 py-4 text-sm text-gray-900">
-                                {{ $transaction->description ?? '—' }}
-                            </td>
-                            <td class="px-6 py-4 text-sm">
-                                @if($transaction->category)
-                                    <span class="px-2 py-1 text-xs font-medium rounded-full"
-                                          style="background-color: {{ $transaction->category->color ?? '#E5E7EB' }}20; color: {{ $transaction->category->color ?? '#6B7280' }};">
-                                            {{ $transaction->category->icon ?? '' }} {{ $transaction->category->name }}
-                                        </span>
-                                @else
-                                    <span class="text-gray-400">—</span>
-                                @endif
-                            </td>
-                            <td class="px-6 py-4 text-sm text-gray-700">
-                                {{ $transaction->wallet->icon ?? '💳' }} {{ $transaction->wallet->name }}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-right font-medium"
-                                style="color: {{ $transaction->type === 'income' ? '#10b981' : '#ef4444' }};">
-                                {{ $transaction->formatted_amount }}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm">
-                                <div x-data="{ open: false }" class="relative inline-block">
-                                    <button @click="open = !open" @click.away="open = false"
-                                            class="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100 transition">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
-                                        </svg>
-                                    </button>
-                                    <div x-show="open" x-transition
-                                         class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-gray-200 py-1 z-20">
-                                        <a href="{{ route('transactions.edit', $transaction) }}"
-                                           class="block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50">
-                                            ✏️ Редактировать
-                                        </a>
-                                        <form action="{{ route('transactions.destroy', $transaction) }}" method="POST"
-                                              onsubmit="return confirm('Удалить транзакцию? Баланс кошелька будет восстановлен.')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit"
-                                                    class="block w-full text-left px-4 py-3 text-sm text-red-600 hover:bg-red-50">
-                                                🗑️ Удалить
-                                            </button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                </table>
-            </div>
+        <div class="rounded-2xl border border-gray-100 bg-white shadow-sm md:overflow-hidden">
+            <x-transaction-table :transactions="$transactions" :with-actions="true" />
         </div>
 
         <!-- Пагинация -->

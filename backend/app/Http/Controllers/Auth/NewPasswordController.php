@@ -7,21 +7,38 @@ use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
 
 class NewPasswordController extends Controller
 {
     /**
      * Display the password reset view.
      */
-    public function create(Request $request): View
+    public function create(Request $request, string $token): Response|RedirectResponse
     {
-        return view('auth.reset-password', ['request' => $request]);
+        $email = $request->query('email', '');
+
+        if (! is_string($email) || mb_strlen($email) > 255) {
+            return $this->invalidLink('');
+        }
+
+        if ($email !== '' && ! $this->hasValidToken($email, $token)) {
+            return $this->invalidLink($email);
+        }
+
+        return response()->view('auth.reset-password', [
+            'token' => $token,
+            'email' => $email,
+        ])->withHeaders([
+            'Referrer-Policy' => 'no-referrer',
+            'Cache-Control' => 'no-store, private',
+        ]);
     }
 
     /**
@@ -31,33 +48,55 @@ class NewPasswordController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
-            'token' => ['required'],
-            'email' => ['required', 'email'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+        $credentials = $request->validate([
+            'token' => ['required', 'string'],
+            'email' => ['bail', 'required', 'email', 'max:255'],
+            'password' => ['bail', 'required', 'string', 'confirmed', Rules\Password::defaults()],
+        ], [
+            'token.*' => __('passwords.token'),
+            'email.*' => __('passwords.email'),
+            'password.required' => 'Введите новый пароль.',
+            'password.string' => 'Введите пароль текстом.',
+            'password.confirmed' => 'Пароли не совпадают.',
+            'password.min' => 'В пароле должно быть не менее :min символов.',
         ]);
 
-        // Here we will attempt to reset the user's password. If it is successful we
-        // will update the password on an actual user model and persist it to the
-        // database. Otherwise we will parse the error and return the response.
-        $status = Password::reset(
-            $request->only('email', 'password', 'password_confirmation', 'token'),
-            function (User $user) use ($request) {
-                $user->forceFill([
-                    'password' => Hash::make($request->password),
-                    'remember_token' => Str::random(60),
-                ])->save();
+        $status = Password::reset($credentials, function (User $user, string $password): void {
+            $user->forceFill([
+                'password' => Hash::make($password),
+                'remember_token' => Str::random(60),
+            ])->save();
 
-                event(new PasswordReset($user));
+            if (config('session.driver') === 'database') {
+                DB::connection(config('session.connection'))->table(config('session.table'))
+                    ->where('user_id', $user->getAuthIdentifier())
+                    ->delete();
             }
-        );
 
-        // If the password was successfully reset, we will redirect the user back to
-        // the application's home authenticated view. If there is an error we can
-        // redirect them back to where they came from with their error message.
-        return $status == Password::PASSWORD_RESET
-                    ? redirect()->route('login')->with('status', __($status))
-                    : back()->withInput($request->only('email'))
-                        ->withErrors(['email' => __($status)]);
+            event(new PasswordReset($user));
+        });
+
+        if ($status !== Password::PasswordReset) {
+            return $this->invalidLink($credentials['email']);
+        }
+
+        return to_route('login')->with('status', __('passwords.reset'));
+    }
+
+    private function hasValidToken(string $email, string $token): bool
+    {
+        return Password::getTimebox()->call(static function () use ($email, $token): bool {
+            $user = Password::getUser(['email' => $email]);
+
+            return $user !== null && Password::tokenExists($user, $token);
+        }, config('auth.timebox_duration', 200000));
+    }
+
+    private function invalidLink(string $email): RedirectResponse
+    {
+        return to_route('password.request')
+            ->header('Referrer-Policy', 'no-referrer')
+            ->withInput(['email' => $email])
+            ->withErrors(['email' => __('passwords.token')]);
     }
 }

@@ -1,39 +1,36 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('password.store') }}">
-        @csrf
+<x-password-recovery
+    title="Новый пароль"
+    description="Придумайте пароль для входа в FinanceApp и введите его дважды."
+    :action="route('password.store')"
+    submit="Сохранить пароль"
+>
+    <x-slot:icon>
+        <rect x="4.5" y="10" width="15" height="11" rx="2.5"/>
+        <path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4.5v2"/>
+    </x-slot:icon>
 
-        <!-- Password Reset Token -->
-        <input type="hidden" name="token" value="{{ $request->route('token') }}">
+    <input type="hidden" name="token" value="{{ $token }}">
+    <x-input-error :messages="$errors->get('token')" role="alert" />
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+    <div>
+        <x-input-label for="email" value="Электронная почта" />
+        <x-text-input id="email" name="email" type="email" class="mt-2 block min-h-12 w-full rounded-xl"
+                      :value="is_string(old('email')) ? old('email') : $email" required
+                      autocomplete="email" autocapitalize="none" maxlength="255" aria-describedby="email-error" />
+        <x-input-error id="email-error" :messages="$errors->get('email')" class="mt-2" role="alert" />
+    </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
+    <div>
+        <x-input-label for="password" value="Новый пароль" />
+        <x-text-input id="password" name="password" type="password" class="mt-2 block min-h-12 w-full rounded-xl"
+                      required minlength="8" autocomplete="new-password" aria-describedby="password-hint password-error" />
+        <p class="mt-1.5 text-sm text-gray-500" id="password-hint">Не менее 8 символов</p>
+        <x-input-error id="password-error" :messages="$errors->get('password')" class="mt-2" role="alert" />
+    </div>
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                                type="password"
-                                name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Reset Password') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+    <div>
+        <x-input-label for="password_confirmation" value="Повторите пароль" />
+        <x-text-input id="password_confirmation" name="password_confirmation" type="password"
+                      class="mt-2 block min-h-12 w-full rounded-xl" required minlength="8" autocomplete="new-password" />
+    </div>
+</x-password-recovery>

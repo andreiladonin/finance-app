@@ -13,13 +13,13 @@
     <!-- Дополнительные стили -->
     @stack('styles')
 </head>
-<body class="font-sans antialiased bg-gray-50">
+<body class="font-sans antialiased bg-gray-50 max-lg:bg-[#f5f6fb]">
 
     <!-- Шапка -->
     <x-header :balance="$totalBalance ?? 0"  />
 
     <!-- Основной контент -->
-    <main class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+    <main class="max-w-7xl mx-auto py-4 md:py-6 px-4 sm:px-6 lg:px-8">
         {{ $slot }}
     </main>
 
@@ -30,8 +30,10 @@
         </div>
     </footer>
 
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    @auth
+        <x-mobile-navigation />
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    @endauth
 
     @stack('scripts')
 </body>

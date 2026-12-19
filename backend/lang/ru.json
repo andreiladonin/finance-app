@@ -1,0 +1,11 @@
+{
+    "Reset your password": "Восстановление пароля FinanceApp",
+    "Hello!": "Здравствуйте!",
+    "You are receiving this email because we received a password reset request for your account.": "Мы получили запрос на смену пароля в FinanceApp. Нажмите кнопку, чтобы задать новый пароль.",
+    "Reset Password": "Задать новый пароль",
+    "This password reset link will expire in :count minutes.": "Ссылка действует :count мин. и подходит только для одной смены пароля.",
+    "If you did not request a password reset, no further action is required.": "Если вы не запрашивали смену пароля, просто проигнорируйте это письмо. Ваш пароль останется прежним.",
+    "Regards,": "С уважением,",
+    "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\ninto your web browser:": "Если кнопка «:actionText» не работает, скопируйте ссылку ниже и откройте её в браузере.",
+    "All rights reserved.": "Все права защищены."
+}

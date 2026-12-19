@@ -16,8 +16,16 @@ class PasswordController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validateWithBag('updatePassword', [
-            'current_password' => ['required', 'current_password'],
-            'password' => ['required', Password::defaults(), 'confirmed'],
+            'current_password' => ['bail', 'required', 'string', 'current_password'],
+            'password' => ['bail', 'required', 'string', 'confirmed', Password::defaults()],
+        ], [
+            'current_password.required' => 'Введите текущий пароль.',
+            'current_password.string' => __('auth.password'),
+            'current_password.current_password' => __('auth.password'),
+            'password.required' => 'Введите новый пароль.',
+            'password.string' => 'Введите пароль текстом.',
+            'password.confirmed' => 'Пароли не совпадают.',
+            'password.min' => 'В пароле должно быть не менее :min символов.',
         ]);
 
         $request->user()->update([

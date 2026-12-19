@@ -2,11 +2,11 @@
 
     <div class="max-w-2xl mx-auto">
         <!-- Заголовок -->
-        <div class="mb-8">
+        <div class="mb-5 md:mb-8">
             <a href="{{ route('categories.index') }}" class="text-blue-600 hover:underline text-sm mb-2 inline-block">
                 ← Назад к категориям
             </a>
-            <h1 class="text-3xl font-bold text-gray-900">
+            <h1 class="text-2xl font-bold text-gray-900 md:text-3xl">
                 {{ isset($category) ? 'Редактировать категорию' : 'Создать категорию' }}
             </h1>
             <p class="text-gray-600 mt-2">
@@ -34,7 +34,7 @@
         <!-- Форма -->
         <form action="{{ isset($category) ? route('categories.update', $category) : route('categories.store') }}"
               method="POST"
-              style="background: white; border-radius: 1rem; border: 1px solid #f3f4f6; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+              class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-8">
             @csrf
 
             @if(isset($category))
@@ -63,7 +63,7 @@
                     Тип категории <span style="color: #ef4444;">*</span>
                 </label>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:gap-4">
                     <!-- Доход -->
                     <label style="cursor: pointer;" onclick="selectType('income')">
                         <input type="radio" name="type" value="income" id="type_income"
@@ -137,7 +137,7 @@
                            value="{{ old('color', $category->color ?? '#3B82F6') }}"
                            style="width: 4rem; height: 3rem; border: 1px solid #d1d5db; border-radius: 0.75rem; cursor: pointer;">
                     <input type="text"
-                           id="color_text"
+                           id="color_text" class="min-w-0"
                            value="{{ old('color', $category->color ?? '#3B82F6') }}"
                            readonly
                            style="flex: 1; padding: 0.75rem 1rem; border: 1px solid #d1d5db; border-radius: 0.75rem; background: #f9fafb; color: #4b5563;">
@@ -168,7 +168,7 @@
             </div>
 
             <!-- Кнопки -->
-            <div style="display: flex; align-items: center; gap: 1rem;">
+            <div class="flex flex-col gap-3 text-center min-[480px]:flex-row sm:gap-4">
                 <button type="submit"
                         style="flex: 1; background: linear-gradient(to right, #3b82f6, #2563eb); color: white; padding: 0.75rem 1.5rem; border-radius: 0.75rem; font-weight: 500; border: none; cursor: pointer; transition: opacity 0.2s; box-shadow: 0 4px 6px rgba(59,130,246,0.2);"
                         onmouseover="this.style.opacity='0.9'"

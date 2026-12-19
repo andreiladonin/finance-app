@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\CategoryType;
+use App\Models\Category;
 use App\Models\Transaction;
 use App\Models\Wallet;
-use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -99,18 +100,18 @@ class TransactionController extends Controller
             ->where('user_id', Auth::id())
             ->first();
 
-        if (!$wallet) {
+        if (! $wallet) {
             return back()->withErrors(['wallet_id' => 'Кошелек не найден']);
         }
 
         // Проверка: категория принадлежит пользователю и соответствует типу
-        if (!empty($validated['category_id'])) {
+        if (! empty($validated['category_id'])) {
             $category = Category::where('id', $validated['category_id'])
                 ->where('user_id', Auth::id())
                 ->where('type', $validated['type'])
                 ->first();
 
-            if (!$category) {
+            if (! $category) {
                 return back()->withErrors(['category_id' => 'Категория не найдена или не соответствует типу']);
             }
         }
@@ -129,7 +130,7 @@ class TransactionController extends Controller
             ]);
 
             // Обновляем баланс кошелька
-            if ($transaction->type === 'income') {
+            if ($transaction->type === CategoryType::INCOME) {
                 $wallet->increment('balance', $transaction->amount);
             } else {
                 $wallet->decrement('balance', $transaction->amount);
@@ -186,18 +187,18 @@ class TransactionController extends Controller
             ->where('user_id', Auth::id())
             ->first();
 
-        if (!$wallet) {
+        if (! $wallet) {
             return back()->withErrors(['wallet_id' => 'Кошелек не найден']);
         }
 
         // Проверка: категория принадлежит пользователю
-        if (!empty($validated['category_id'])) {
+        if (! empty($validated['category_id'])) {
             $category = Category::where('id', $validated['category_id'])
                 ->where('user_id', Auth::id())
                 ->where('type', $validated['type'])
                 ->first();
 
-            if (!$category) {
+            if (! $category) {
                 return back()->withErrors(['category_id' => 'Категория не найдена']);
             }
         }
@@ -205,7 +206,7 @@ class TransactionController extends Controller
         // Обновляем в транзакции БД
         DB::transaction(function () use ($validated, $wallet, $transaction) {
             // Возвращаем старый баланс кошелька
-            if ($transaction->type === 'income') {
+            if ($transaction->type === CategoryType::INCOME) {
                 $transaction->wallet->decrement('balance', $transaction->amount);
             } else {
                 $transaction->wallet->increment('balance', $transaction->amount);
@@ -215,7 +216,7 @@ class TransactionController extends Controller
             $transaction->update($validated);
 
             // Применяем новый баланс
-            if ($transaction->type === 'income') {
+            if ($transaction->type === CategoryType::INCOME) {
                 $wallet->increment('balance', $transaction->amount);
             } else {
                 $wallet->decrement('balance', $transaction->amount);
@@ -238,7 +239,7 @@ class TransactionController extends Controller
 
         // Возвращаем баланс кошелька
         DB::transaction(function () use ($transaction) {
-            if ($transaction->type === 'income') {
+            if ($transaction->type === CategoryType::INCOME) {
                 $transaction->wallet->decrement('balance', $transaction->amount);
             } else {
                 $transaction->wallet->increment('balance', $transaction->amount);
