@@ -3,7 +3,7 @@
     <!-- Приветствие -->
     <div class="mb-8">
         <h1 class="text-3xl font-bold text-gray-900">
-            Добро пожаловать, {{ Auth::user()->full_name }}! 👋
+            Добро пожаловать, {{ Auth::user()->name }}! 👋
         </h1>
         <p class="text-gray-600 mt-2">Вот сводка твоих финансов на {{ Carbon\Carbon::now()->format('d.m.Y') }}.</p>
     </div>
@@ -68,7 +68,6 @@
         <h2 class="text-xl font-bold text-gray-900 mb-4">Быстрые действия</h2>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 
-            <!-- Добавить доход -->
             <a href="{{ route('transactions.create', ['type' => 'income']) }}"
                class="flex items-center justify-center space-x-2 bg-white border-2 border-dashed border-gray-300 rounded-xl p-4 hover:border-green-500 hover:bg-green-50 transition">
                 <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -77,7 +76,6 @@
                 <span class="font-medium text-gray-700">Добавить доход</span>
             </a>
 
-            <!-- Добавить расход -->
             <a href="{{ route('transactions.create', ['type' => 'expense']) }}"
                class="flex items-center justify-center space-x-2 bg-white border-2 border-dashed border-gray-300 rounded-xl p-4 hover:border-red-500 hover:bg-red-50 transition">
                 <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -86,13 +84,39 @@
                 <span class="font-medium text-gray-700">Добавить расход</span>
             </a>
 
-            <!-- Перевод (пока заглушка) -->
             <button class="flex items-center justify-center space-x-2 bg-white border-2 border-dashed border-gray-300 rounded-xl p-4 hover:border-purple-500 hover:bg-purple-50 transition cursor-not-allowed opacity-50">
                 <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
                 </svg>
                 <span class="font-medium text-gray-700">Перевод (скоро)</span>
             </button>
+        </div>
+    </div>
+
+    <!-- Графики -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+
+        <!-- Круговая диаграмма: Расходы по категориям -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Расходы по категориям</h2>
+
+            @if($expenseByCategory->isEmpty())
+                <div class="flex items-center justify-center h-64 text-gray-400">
+                    <p>Нет данных за этот месяц</p>
+                </div>
+            @else
+                <div class="relative h-64">
+                    <canvas id="expenseByCategoryChart"></canvas>
+                </div>
+            @endif
+        </div>
+
+        <!-- Столбчатая диаграмма: Доходы vs Расходы -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Доходы и расходы за 6 месяцев</h2>
+            <div class="relative h-64">
+                <canvas id="monthlyStatsChart"></canvas>
+            </div>
         </div>
     </div>
 
@@ -154,5 +178,106 @@
             </div>
         @endif
     </div>
+
+    @push('scripts')
+        <script>
+            // Круговая диаграмма: Расходы по категориям
+            @if(!$expenseByCategory->isEmpty())
+            const expenseCtx = document.getElementById('expenseByCategoryChart').getContext('2d');
+            new Chart(expenseCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: {!! json_encode($expenseByCategory->pluck('name')) !!},
+                    datasets: [{
+                        data: {!! json_encode($expenseByCategory->pluck('total')) !!},
+                        backgroundColor: {!! json_encode($expenseByCategory->pluck('color')) !!},
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((value / total) * 100).toFixed(1);
+                                    return `${label}: ${value.toLocaleString('ru-RU')} ₽ (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            @endif
+
+            // Столбчатая диаграмма: Доходы vs Расходы
+            const monthlyCtx = document.getElementById('monthlyStatsChart').getContext('2d');
+            new Chart(monthlyCtx, {
+                type: 'bar',
+                data: {
+                    labels: {!! json_encode(array_column($monthlyStats, 'month')) !!},
+                    datasets: [
+                        {
+                            label: 'Доходы',
+                            data: {!! json_encode(array_column($monthlyStats, 'income')) !!},
+                            backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                            borderColor: 'rgb(16, 185, 129)',
+                            borderWidth: 1,
+                            borderRadius: 6,
+                        },
+                        {
+                            label: 'Расходы',
+                            data: {!! json_encode(array_column($monthlyStats, 'expense')) !!},
+                            backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                            borderColor: 'rgb(239, 68, 68)',
+                            borderWidth: 1,
+                            borderRadius: 6,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.dataset.label || '';
+                                    const value = context.parsed.y || 0;
+                                    return `${label}: ${value.toLocaleString('ru-RU')} ₽`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString('ru-RU') + ' ₽';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        </script>
+    @endpush
 
 </x-layout>
